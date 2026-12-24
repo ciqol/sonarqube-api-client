@@ -1,8 +1,7 @@
 import typescript from '@rollup/plugin-typescript';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { defineConfig } from 'rollup';
-import copy from 'rollup-plugin-copy';
 
 export default defineConfig({
   input: 'src/index.ts',
@@ -14,16 +13,9 @@ export default defineConfig({
     typescript({
       tsconfig: 'tsconfig.build.json',
     }),
-    copy({
-      targets: [
-        { src: 'README.md', dest: 'dist' },
-        { src: 'LICENSE', dest: 'dist' },
-      ],
-    }),
     {
       name: 'modify-package-json',
       async generateBundle(opts) {
-        // Read the copied package.json
         const srcPackageJsonPath = resolve(import.meta.dirname, 'package.json');
         const dstPackageJsonPath = join(import.meta.dirname, 'dist', 'package.json');
         const isPackageJsonExists = existsSync(dstPackageJsonPath);
@@ -36,7 +28,11 @@ export default defineConfig({
           delete packageJson.private;
           delete packageJson.type; // to support both CJS & ESM
           packageJson.types = 'index.d.ts';
-          mkdirSync(dirname(dstPackageJsonPath), { recursive: true });
+          const dist = dirname(dstPackageJsonPath);
+          mkdirSync(dist, { recursive: true });
+          for (const file of ['README.md', 'LICENSE']) {
+            copyFileSync(join(import.meta.dirname, file), join(dist, file));
+          }
         } else {
           const content = readFileSync(dstPackageJsonPath, { encoding: 'utf-8' });
           Object.assign(packageJson, JSON.parse(content));
@@ -53,5 +49,4 @@ export default defineConfig({
       },
     },
   ],
-  external: ['p-limit'],
 });
