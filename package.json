@@ -12,7 +12,8 @@
     "node": ">=18"
   },
   "scripts": {
-    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && rollup -c",
+    "prebuild": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "build": "rollup -c",
     "lint": "eslint --cache --fix .",
     "lint:check": "eslint --cache .",
     "format": "prettier --cache --write --ignore-unknown .",
