@@ -1,9 +1,19 @@
 import { createError } from './sonar.error';
 import type { CreateClientOptions, FetchFunction, PathToObject, SonarClient, SonarQubeWebApi, WrapRequestFunction } from './types';
 
+function encodeCredentials(token: string): string {
+  // btoa expects one character per byte, even for multi-byte UTF-8 tokens.
+  const bytes = new TextEncoder().encode(`${token}:`);
+  let binary = '';
+  for (const byte of bytes) {
+    binary += String.fromCharCode(byte);
+  }
+  return btoa(binary);
+}
+
 export function createClient({ baseURL, token, wrap, fetch: fetchImpl }: CreateClientOptions): SonarClient {
   const sonarAPI = baseURL.replace(/\/$/, '');
-  const headers: RequestInit['headers'] = token ? { Authorization: `Basic ${Buffer.from(`${token}:`).toString('base64')}` } : {};
+  const headers: RequestInit['headers'] = token ? { Authorization: `Basic ${encodeCredentials(token)}` } : {};
 
   return new SonarQubeClient(sonarAPI, headers, wrap ?? (async (invoke) => invoke()), fetchImpl ?? ((...args) => globalThis.fetch(...args)));
 }

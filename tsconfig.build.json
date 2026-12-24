@@ -2,7 +2,8 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "sourceMap": false,
-    "types": ["node"]
+    "types": [],
+    "noEmitOnError": true
   },
   "exclude": ["node_modules", "test", "dist", "**/__mocks__", "**/*spec.ts", "docs"]
 }

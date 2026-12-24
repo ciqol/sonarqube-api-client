@@ -3,9 +3,10 @@ import type { CreateClientOptions } from './types';
 
 describe('createClient()', () => {
   const mockFetch = jest.fn();
-  global.fetch = mockFetch as unknown as typeof global.fetch;
+  globalThis.fetch = mockFetch as unknown as typeof globalThis.fetch;
   const baseURL = 'https://sonarqube.example.com';
   const token = 'test-sonar-token';
+  const authorization = `Basic ${btoa(`${token}:`)}`;
   const mockWrap = jest.fn((invoke) => invoke());
   const defaultOptions: CreateClientOptions = { baseURL, token, wrap: mockWrap };
 
@@ -17,6 +18,23 @@ describe('createClient()', () => {
     expect(typeof client.api.projects.search).toBe('function');
   });
 
+  it('encodes UTF-8 credentials with an empty password', async () => {
+    mockFetch.mockResolvedValueOnce(new Response('pong'));
+    await createClient({ baseURL, token: 'é🔑' }).api.system.ping();
+
+    expect(mockFetch).toHaveBeenCalledWith(`${baseURL}/api/system/ping?`, {
+      method: 'GET',
+      headers: { Authorization: `Basic ${btoa('\xc3\xa9\xf0\x9f\x94\x91:')}` },
+    });
+  });
+
+  it('omits authorization for anonymous requests', async () => {
+    mockFetch.mockResolvedValueOnce(new Response('pong'));
+    await createClient({ baseURL }).api.system.ping();
+
+    expect(mockFetch).toHaveBeenCalledWith(`${baseURL}/api/system/ping?`, { method: 'GET', headers: {} });
+  });
+
   it('should handle API requests successfully', async () => {
     const mockResponse = { projects: ['project1', 'project2'] };
     mockFetch.mockResolvedValueOnce({ ok: true, json: jest.fn().mockResolvedValueOnce(mockResponse) });
@@ -26,7 +44,7 @@ describe('createClient()', () => {
 
     expect(mockFetch).toHaveBeenCalledWith(`${baseURL}/api/projects/search?`, {
       method: 'GET',
-      headers: { Authorization: `Basic ${Buffer.from(`${token}:`).toString('base64')}` },
+      headers: { Authorization: authorization },
     });
     expect(result).toEqual(mockResponse);
   });
@@ -60,7 +78,7 @@ describe('createClient()', () => {
 
     expect(customFetch).toHaveBeenCalledWith(`${baseURL}/api/projects/search?`, {
       method: 'GET',
-      headers: { Authorization: `Basic ${Buffer.from(`${token}:`).toString('base64')}` },
+      headers: { Authorization: authorization },
     });
     expect(mockFetch).not.toHaveBeenCalled();
     expect(result).toEqual(mockResponse);
@@ -96,7 +114,7 @@ describe('createClient()', () => {
 
     expect(mockFetch).toHaveBeenCalledWith(`${baseURL}/api/system/ping?`, {
       method: 'GET',
-      headers: { Authorization: `Basic ${Buffer.from(`${token}:`).toString('base64')}` },
+      headers: { Authorization: authorization },
     });
     expect(result).toBe('pong');
   });
@@ -124,7 +142,7 @@ describe('createClient()', () => {
 
     expect(mockFetch).toHaveBeenCalledWith(`${baseURL}/api/measures/component?component=my_project&metricKeys=ncloc%2Ccomplexity`, {
       method: 'GET',
-      headers: { Authorization: `Basic ${Buffer.from(`${token}:`).toString('base64')}` },
+      headers: { Authorization: authorization },
     });
     expect(result).toEqual(mockResponse);
   });
@@ -142,7 +160,7 @@ describe('createClient()', () => {
 
     expect(mockFetch).toHaveBeenCalledWith(`${baseURL}/api/measures/component_tree?component=my_project&metricKeys=ncloc&strategy=leaves&ps=20`, {
       method: 'GET',
-      headers: { Authorization: `Basic ${Buffer.from(`${token}:`).toString('base64')}` },
+      headers: { Authorization: authorization },
     });
     expect(result).toEqual(mockResponse);
   });
@@ -167,7 +185,7 @@ describe('createClient()', () => {
 
     expect(mockFetch).toHaveBeenCalledWith(`${baseURL}/api/measures/search_history?component=my_project&metrics=ncloc&from=2017-01-01`, {
       method: 'GET',
-      headers: { Authorization: `Basic ${Buffer.from(`${token}:`).toString('base64')}` },
+      headers: { Authorization: authorization },
     });
     expect(result).toEqual(mockResponse);
   });

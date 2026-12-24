@@ -48,6 +48,12 @@ Run the project’s unit tests (with coverage):
 npm test
 ```
 
+### Browser smoke test
+
+Run `npm run build`, then serve the repository root locally (for example, `python3 -m http.server --bind 127.0.0.1 8000`).
+Open the [browser smoke test](http://127.0.0.1:8000/test/browser.html) and check for `PASS`.
+It loads the ESM bundle directly and checks anonymous requests and authentication with ASCII and Unicode tokens using mock responses.
+
 ### End-to-End (E2E)
 
 The E2E test exercises the **packaged** client against a real SonarQube instance. A `docker-compose.yml` is provided to spin one up locally:
