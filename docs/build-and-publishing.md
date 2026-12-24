@@ -8,7 +8,7 @@ the repository root `package.json` is marked `"private": true`.
 The build is a single command:
 
 ```shell
-npm run build   # rimraf dist && rollup -c
+npm run build   # clean dist/ with Node’s `rmSync`, then run Rollup
 ```
 
 Rollup (`rollup.config.mjs`) compiles `src/index.ts` with
@@ -18,11 +18,11 @@ that gets published into `dist/`:
 - `dist/index.cjs.js` — CommonJS bundle (`require`).
 - `dist/index.esm.js` — ES module bundle (`import`).
 - `dist/index.d.ts` — TypeScript type declarations.
-- `dist/README.md` and `dist/LICENSE` — copied via `rollup-plugin-copy`.
+- `dist/README.md` and `dist/LICENSE` — copied with Node’s `copyFileSync`.
 - `dist/package.json` — the **published** manifest, generated at build time (see below).
 
-`p-limit` is declared as `external`, so it is never bundled — it is only an
-optional peer used in examples via the `wrap` option.
+The client has no runtime dependencies. The README examples use `p-limit`
+with the `wrap` option and require a separate installation of `p-limit`.
 
 ## Dual ESM/CJS output
 

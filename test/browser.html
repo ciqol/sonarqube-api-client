@@ -1,0 +1,33 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>SonarQube client browser smoke test</title>
+<pre id="result">Running…</pre>
+<script type="module">
+  const result = document.querySelector('#result');
+  try {
+    const { createClient } = await import('../dist/index.esm.js');
+    for (const token of [undefined, 'example', 'é🔑']) {
+      const client = createClient({
+        baseURL: location.origin,
+        fetch: async (url, options) => {
+          const request = new Request(url, options);
+          const header = request.headers.get('Authorization');
+          if (token === undefined) {
+            if (header !== null) throw new Error('Unexpected anonymous credentials');
+          } else {
+            if (!header?.startsWith('Basic ')) throw new Error('Missing Basic authorization');
+            const bytes = Uint8Array.from(atob(header.slice(6)), (char) => char.charCodeAt(0));
+            if (new TextDecoder().decode(bytes) !== `${token}:`) throw new Error('Incorrect credentials');
+          }
+          return new Response('pong');
+        },
+        token,
+      });
+      if ((await client.api.system.ping()) !== 'pong') throw new Error('Unexpected ping response');
+    }
+    result.textContent = 'PASS';
+  } catch (error) {
+    result.textContent = 'FAIL: ' + error;
+    throw error;
+  }
+</script>

@@ -4,7 +4,7 @@ import tseslint from 'typescript-eslint';
 
 /** @type {import('eslint').Linter.Config[]} */
 export default tseslint.config(
-  { ignores: ['**/dist', '**/tmp'] },
+  { ignores: ['**/coverage', '**/dist', '**/tmp'] },
   { files: ['**/*.{js,cjs,mjs}'] },
   { languageOptions: { globals: { ...globals.browser, ...globals.node } } },
   eslint.configs.recommended,

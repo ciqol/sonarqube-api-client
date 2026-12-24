@@ -56,7 +56,10 @@ console.log(projects);
 
 We can use the `wrap` option to wrap around API requests to limit their number.
 
-For example, using [`p-limit`](https://www.npmjs.com/package/p-limit) to limit the number of concurrent requests:
+The examples below use [`p-limit`](https://www.npmjs.com/package/p-limit) to limit concurrent requests. Install it separately using the command for your Node.js version.
+
+- On Node.js 18, run `npm install p-limit@6`.
+- On Node.js 20 or later, run `npm install p-limit`.
 
 ```javascript
 import pLimit from 'p-limit';

@@ -11,21 +11,22 @@ needed to make correct, consistent changes quickly.
 thin, fully-typed wrapper around `fetch`: callers create a client and invoke
 strongly-typed methods that map 1:1 to SonarQube endpoints.
 
-- Language: **TypeScript** (ES2022, `module: NodeNext`), shipped as both ESM and CJS.
-- Runtime: **Node `>=18`** (`engines`). No runtime dependencies — `p-limit` is an
-  optional peer used only in examples via the `wrap` option.
+- Language: **TypeScript** (`target: ES2023`, `module: ES2022`, `moduleResolution: bundler`).
+  Rollup produces both ESM and CJS bundles.
+- Runtime: **Node `>=18`** (`engines`). No runtime dependencies. The README
+  examples use `p-limit` with the `wrap` option.
 - Bundler: **Rollup** → `dist/` (`index.esm.js`, `index.cjs.js`, `index.d.ts`).
 - The package is published from `dist/` by **semantic-release**.
 
 ## Setup & common commands
 
-Use the Node version pinned in `.nvmrc` (`lts/*`).
+Use the Node version pinned in `.nvmrc` (`26.15.1`).
 
 ```shell
 nvm use || nvm i      # match the repo Node version
 npm ci                # install (clean)
 
-npm run build         # rimraf dist && rollup -c  → dist/
+npm run build         # clean dist/ with Node, then run Rollup
 npm test              # jest --coverage (only src/**/*.spec.ts)
 npm run lint          # eslint --fix
 npm run lint:check    # eslint, no fix (use this to verify)
